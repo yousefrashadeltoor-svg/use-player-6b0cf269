@@ -1,0 +1,14 @@
+{
+  "name": "USE PLAYER",
+  "short_name": "USE PLAYER",
+  "description": "Developed by Joseph MR — مشغل وسائط ومستندات يعمل دون إنترنت",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141414",
+  "theme_color": "#141414",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

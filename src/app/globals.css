@@ -1,0 +1,345 @@
+@import "tailwindcss";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-500.css";
+@import "@fontsource/ibm-plex-sans-arabic/arabic-700.css";
+@import "@fontsource/ibm-plex-sans-arabic/latin-400.css";
+@import "@fontsource/ibm-plex-sans-arabic/latin-500.css";
+@import "@fontsource/ibm-plex-sans-arabic/latin-700.css";
+@import "@fontsource/plus-jakarta-sans/latin-400.css";
+@import "@fontsource/plus-jakarta-sans/latin-600.css";
+@import "@fontsource/plus-jakarta-sans/latin-700.css";
+@import "@fontsource/jetbrains-mono/latin-400.css";
+@import "@fontsource/jetbrains-mono/latin-600.css";
+@import "highlight.js/styles/github-dark.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --font-arabic: "IBM Plex Sans Arabic";
+  --font-jakarta: "Plus Jakarta Sans";
+  --font-mono-code: "JetBrains Mono";
+  --background: #141414;
+  --foreground: #f5f5f5;
+  --card: #1e1e1e;
+  --card-foreground: #f5f5f5;
+  --popover: #1a1a1a;
+  --popover-foreground: #f5f5f5;
+  --primary: #f5f5f5;
+  --primary-foreground: #141414;
+  --secondary: #262626;
+  --secondary-foreground: #f5f5f5;
+  --muted: #222222;
+  --muted-foreground: #a1a1a1;
+  --accent: #38bdf8;
+  --accent-foreground: #09090b;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.08);
+  --input: #252525;
+  --ring: rgba(56, 189, 248, 0.45);
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-arabic), var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-code), ui-monospace, SFMono-Regular, monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+    box-sizing: border-box;
+  }
+  html,
+  body {
+    background-color: #141414;
+    color: #f5f5f5;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+}
+
+/* =========================================================================
+   Literal Liquid Glass Card Styles from `صفحة التشغيل music/app/globals.css`
+   ========================================================================= */
+.glass-card {
+  --bg-color: rgba(15, 15, 18, 0.34);
+  --highlight: rgba(255, 255, 255, 0.45);
+  --text: #ffffff;
+
+  position: relative;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+}
+
+.glass-filter,
+.glass-overlay,
+.glass-specular {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.glass-filter {
+  z-index: 1;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  filter: url(#glass-distortion) saturate(125%) brightness(1.08);
+}
+
+.glass-distortion-overlay {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.08) 0%, transparent 80%),
+    radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.08) 0%, transparent 80%);
+  background-size: 300% 300%;
+  animation: floatDistort 10s infinite ease-in-out;
+  mix-blend-mode: overlay;
+  z-index: 2;
+  pointer-events: none;
+}
+
+@keyframes floatDistort {
+  0% { background-position: 0% 0%; }
+  50% { background-position: 100% 100%; }
+  100% { background-position: 0% 0%; }
+}
+
+.glass-overlay {
+  z-index: 2;
+  background: var(--bg-color);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.glass-specular {
+  z-index: 3;
+  box-shadow: inset 1px 1px 1px var(--highlight), inset -1px -1px 1px rgba(255, 255, 255, 0.08);
+}
+
+.glass-content {
+  position: relative;
+  z-index: 4;
+  color: var(--text);
+}
+
+/* =========================================================================
+   Literal Keyframe Animations from `Folders UI/app/globals.css`
+   ========================================================================= */
+@keyframes textShimmer {
+  0% { background-position: 200% 50%; }
+  100% { background-position: -200% 50%; }
+}
+
+@keyframes float-sparkle {
+  0%, 100% {
+    opacity: 0;
+    transform: translateY(0) scale(0.5);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1);
+  }
+  80% {
+    opacity: 0.6;
+    transform: translateY(-12px) scale(0.8);
+  }
+}
+
+@keyframes pulse-scale {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-2px); }
+  20%, 40%, 60%, 80% { transform: translateX(2px); }
+}
+
+@keyframes blinkCursor {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+@keyframes edgePulse {
+  0%, 100% { opacity: 0.45; filter: blur(14px); }
+  50% { opacity: 0.9; filter: blur(22px); }
+}
+
+.animate-float-sparkle {
+  animation: float-sparkle 2s ease-in-out infinite;
+}
+
+.animate-pulse-scale {
+  animation: pulse-scale 1.5s ease-in-out infinite;
+}
+
+.animate-spin-slow {
+  animation: spin-slow 8s linear infinite;
+}
+
+.animate-shake {
+  animation: shake 0.4s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+}
+
+.animate-shimmer {
+  animation: textShimmer 2.5s ease-in-out infinite;
+}
+
+.animate-blink {
+  animation: blinkCursor 1s step-end infinite;
+}
+
+.animate-edge-pulse {
+  animation: edgePulse 2.4s ease-in-out infinite;
+}
+
+/* Subtle clean scrollbars */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.14) transparent;
+}
+.scrollbar-thin::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+}
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* Custom range inputs for EQ & audio studio */
+input[type="range"].studio-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.14);
+  border-radius: 9999px;
+  height: 5px;
+  outline: none;
+}
+input[type="range"].studio-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+input[type="range"].studio-range::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* ── PDF text layer (PDF.js) ── */
+.pdf-text-layer { position: absolute; inset: 0; overflow: hidden; line-height: 1; text-size-adjust: none; forced-color-adjust: none; transform-origin: 0 0; z-index: 2; }
+.pdf-text-layer :is(span, br) { color: transparent; position: absolute; white-space: pre; cursor: text; transform-origin: 0% 0%; }
+.pdf-text-layer ::selection { background: rgba(56, 189, 248, 0.38); }
+.pdf-text-layer .pdf-hl { background: rgba(250, 204, 21, 0.45); border-radius: 2px; }
+
+
+/* ═══════════════════════════════════════════════════════════
+   USE PLAYER — ثيمات هيكلية حقيقية (تغيّر الشكل والتخطيط لا الألوان فقط)
+   الثيم الأساسي «obsidian» هو التصميم الأصلي بلا أي تعديل.
+   ═══════════════════════════════════════════════════════════ */
+html { font-size: calc(16px * var(--font-scale, 1)); }
+html, body { max-width: 100vw; overflow-x: hidden; }
+[data-anim="off"] *, [data-anim="off"] *::before, [data-anim="off"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+[data-anim="reduced"] * { animation-duration: .15s !important; transition-duration: .12s !important; }
+@media (prefers-reduced-motion: reduce) { [data-anim="full"] * { animation-duration: .2s !important; transition-duration: .15s !important; } }
+[data-contrast="high"] { --border: rgba(255,255,255,.35); }
+[data-contrast="high"] .text-white\/50, [data-contrast="high"] .text-white\/45, [data-contrast="high"] .text-white\/40 { color: rgba(255,255,255,.8) !important; }
+[data-density="compact"] main { padding-top: .5rem !important; }
+[data-density="compact"] .rounded-2xl { border-radius: .75rem; }
+
+:is([data-theme]):not([data-theme="obsidian"]) .app-root { background: var(--t-bg) !important; color: var(--t-fg); font-family: var(--t-font, inherit); }
+:is([data-theme]):not([data-theme="obsidian"]) :is([class*="bg-[#1"], [class*="bg-[#0"], [class*="bg-[#2"]):not(.theme-mock *):not(.stage *):not(.pl *) { background-color: var(--t-surface) !important; }
+.app-root[class] { transition: background-color .4s; }
+
+[data-theme="glass"] { --t-bg: #0b1020; --t-surface: rgba(255,255,255,.08); --t-fg: #fff; --radius-xl: 1.25rem; --radius-2xl: 1.75rem; --radius-3xl: 2.25rem; }
+[data-theme="glass"] .app-root { background: radial-gradient(1200px 700px at 15% -10%, #4c1d95aa, transparent), radial-gradient(900px 600px at 95% 10%, #0e7490aa, transparent), #0b1020 !important; }
+[data-theme="glass"] :is(header, footer > div, .app-menu-panel, .settings-panel) { backdrop-filter: blur(28px) saturate(1.6); border-color: rgba(255,255,255,.22); }
+[data-theme="glass"] .app-dock-inner { border-radius: 999px; }
+
+[data-theme="brutal"] { --t-bg: #fff4d6; --t-surface: #ffffff; --t-fg: #111; --color-white: #111; --color-black: #fff; --radius-md: 0px; --radius-lg: 0px; --radius-xl: 0px; --radius-2xl: 0px; --radius-3xl: 0px; --radius-full: 4px; --t-font: "Plus Jakarta Sans", "IBM Plex Sans Arabic", sans-serif; --border: #111; }
+[data-theme="brutal"] .app-root { color: #111; }
+[data-theme="brutal"] :is(.border, header, footer > div, .app-menu-panel) { border-color: #111 !important; border-width: 2px; }
+[data-theme="brutal"] :is([class*="rounded-2xl"], [class*="rounded-3xl"], .app-dock-inner, .app-menu-panel) { box-shadow: 5px 5px 0 #111 !important; }
+[data-theme="brutal"] :is(h1, h2, h3, button) { font-weight: 800; }
+
+[data-theme="terminal"] { --t-bg: #030a05; --t-surface: #07140b; --t-fg: #7dff9b; --color-white: #7dff9b; --radius-lg: 2px; --radius-xl: 2px; --radius-2xl: 3px; --radius-3xl: 4px; --radius-full: 3px; --t-font: "JetBrains Mono", ui-monospace, monospace; --border: rgba(125,255,155,.25); }
+[data-theme="terminal"] .app-root::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 200; background: repeating-linear-gradient(0deg, rgba(0,0,0,.28) 0 1px, transparent 1px 3px); mix-blend-mode: multiply; }
+[data-theme="terminal"] * { text-shadow: 0 0 6px rgba(57,255,20,.35); }
+[data-theme="terminal"] :is(.border, header) { border-style: dashed; }
+
+[data-theme="royal"] { --t-bg: #0c0a07; --t-surface: #17130c; --t-fg: #f4e7c5; --color-white: #f4e7c5; --radius-xl: .5rem; --radius-2xl: .75rem; --radius-3xl: 1rem; --t-font: Georgia, "Times New Roman", "IBM Plex Sans Arabic", serif; --border: rgba(212,175,55,.28); }
+[data-theme="royal"] :is(.border, header, footer > div) { border-color: rgba(212,175,55,.35) !important; }
+[data-theme="royal"] .app-dock-inner { box-shadow: 0 0 0 1px rgba(212,175,55,.45), 0 20px 60px rgba(0,0,0,.8) !important; }
+[data-theme="royal"] h1, [data-theme="royal"] h2 { letter-spacing: .06em; }
+
+[data-theme="paper"] { --t-bg: #f3efe7; --t-surface: #fffdf8; --t-fg: #2a2622; --color-white: #2a2622; --color-black: #fffdf8; --radius-2xl: 1.1rem; --border: rgba(42,38,34,.14); }
+[data-theme="paper"] .app-root { color: #2a2622; }
+[data-theme="paper"] :is(header, footer > div, .app-menu-panel, .settings-panel) { box-shadow: 0 6px 30px rgba(60,40,20,.12) !important; }
+[data-theme="paper"] .bg-white { background-color: #2a2622 !important; color: #fffdf8 !important; }
+
+[data-theme="vinyl"] { --t-bg: #1a120c; --t-surface: #2a1d14; --t-fg: #f1e2cf; --color-white: #f1e2cf; --radius-2xl: 1.4rem; --t-font: "Plus Jakarta Sans", "IBM Plex Sans Arabic", sans-serif; --border: rgba(232,163,61,.2); }
+[data-theme="vinyl"] .app-root { background: repeating-linear-gradient(95deg, #1f150d 0 6px, #22170e 6px 12px), #1a120c !important; }
+[data-theme="vinyl"] :is(.border, header, footer > div) { border-color: rgba(232,163,61,.25) !important; }
+
+[data-theme="cyber"] { --t-bg: #05060f; --t-surface: #0b0e22; --t-fg: #cfe9ff; --color-white: #cfe9ff; --radius-xl: 2px; --radius-2xl: 3px; --radius-3xl: 4px; --radius-full: 2px; --border: rgba(0,229,255,.28); }
+[data-theme="cyber"] :is([class*="rounded-2xl"], [class*="rounded-3xl"], .app-dock-inner, .app-menu-panel) { clip-path: polygon(0 10px, 10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%); box-shadow: inset 0 0 0 1px rgba(0,229,255,.35) !important; }
+[data-theme="cyber"] .app-root { background-image: linear-gradient(rgba(0,229,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,229,255,.05) 1px, transparent 1px); background-size: 34px 34px; background-color: #05060f !important; }
+
+[data-theme="mono"] { --t-bg: #0a0a0a; --t-surface: #111; --t-fg: #fafafa; --radius-xl: .25rem; --radius-2xl: .35rem; --radius-3xl: .5rem; --radius-full: 999px; --border: rgba(255,255,255,.18); }
+[data-theme="mono"] * { --color-sky-300: #fff; --color-sky-400: #fff; --color-sky-500: #e5e5e5; --color-sky-600: #ccc; }
+[data-theme="mono"] :is([class*="shadow"], .app-dock-inner) { box-shadow: none !important; }
+
+[data-theme="noir"] { --t-bg: #0d0d0f; --t-surface: #16161a; --t-fg: #ececec; --radius-2xl: .6rem; --radius-3xl: .8rem; --border: rgba(229,9,20,.25); }
+[data-theme="noir"] .app-root::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 190; opacity: .07; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+[data-theme="noir"] .app-root::after { content: ""; position: fixed; inset-inline: 0; top: 0; height: 14px; background: #000; z-index: 191; pointer-events: none; box-shadow: 0 calc(100dvh - 14px) 0 #000; }
+[data-theme="noir"] header { border-bottom: 1px solid rgba(229,9,20,.4); }
+
+/* مظهر المعاينة المصغّرة يستعمل نفس قواعد الثيم دون التأثير على الصفحة */
+.theme-mock { border-radius: var(--radius-2xl, 1rem); }

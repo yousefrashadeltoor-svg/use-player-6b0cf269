@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#15112b" />
+  <title>فريم | مشغل نبض</title>
+  <style>
+    :root { font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; color-scheme: dark; --accent: #6cf5e9; --surface: #15112b; --ink: #ffffff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 280px; min-height: 100dvh; background: #0b0c0e; color: #fff; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .page { max-width: 1320px; margin: auto; padding: clamp(18px, 4vw, 56px); }
+    header, footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    header { margin-bottom: 34px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 700; font-size: 25px; }
+    .brand-mark { display: grid; place-items: center; width: 35px; height: 35px; color: #10120e; background: var(--accent); border-radius: 9px; }
+    .brand-mark svg { width: 18px; height: 18px; }
+    .edition { color: #96999a; font-size: 12px; letter-spacing: .14em; direction: ltr; }
+    h1 { margin: 0 0 10px; font-size: clamp(30px, 4vw, 55px); font-weight: 600; line-height: 1.4; }
+    .lead { margin: 0 0 30px; color: #b0b3b3; font-size: 15px; }
+    .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; min-height: 290px; overflow: hidden; background: #101513; border-radius: 16px; isolation: isolate; color: white; }
+    video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(var(--brightness, 1)); }
+    .shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(0,0,0,.32), transparent 35%, rgba(0,0,0,.82)); }
+    .tap-layer { position: absolute; inset: 0; z-index: 1; border: 0; background: transparent; touch-action: none; width: 100%; }
+    .corner { position: absolute; z-index: 2; top: 25px; right: 31px; font-size: 11px; letter-spacing: .19em; direction: ltr; font-weight: 700; pointer-events: none; }
+    .big-play { position: absolute; z-index: 2; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 78px; height: 78px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.6); border-radius: 50%; background: rgba(255,255,255,.16); backdrop-filter: blur(12px); pointer-events: none; transition: opacity .3s, transform .3s; }
+    .big-play svg { width: 31px; height: 31px; margin-right: 3px; }
+    .stage.playing .big-play { opacity: 0; transform: translate(-50%,-50%) scale(.75); }
+    .caption { position: absolute; z-index: 3; bottom: 142px; left: 50%; transform: translateX(-50%); padding: 7px 14px; border-radius: 5px; background: rgba(0,0,0,.75); white-space: nowrap; display: none; pointer-events: none; }
+    .caption.visible { display: block; }
+    .feedback { position: absolute; z-index: 5; top: 43%; left: 50%; transform: translate(-50%,-50%); background: rgba(0,0,0,.72); border: 1px solid rgba(255,255,255,.24); padding: 11px 18px; border-radius: 30px; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .feedback.show { opacity: 1; }
+    .controls { position: absolute; z-index: 4; bottom: 0; inset-inline: clamp(18px, 4%, 58px); padding-bottom: 22px; }
+    .video-title { font-size: clamp(16px, 2vw, 25px); font-weight: 600; margin-bottom: 13px; }
+    .seek { appearance: none; width: 100%; height: 4px; margin: 0 0 13px; background: linear-gradient(to right, var(--accent) var(--progress, 0%), rgba(255,255,255,.38) var(--progress, 0%)); border-radius: 6px; direction: ltr; cursor: pointer; }
+    .seek::-webkit-slider-thumb, .volume::-webkit-slider-thumb, .brightness::-webkit-slider-thumb { appearance: none; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); }
+    .seek::-moz-range-thumb, .volume::-moz-range-thumb, .brightness::-moz-range-thumb { width: 11px; height: 11px; border: 0; border-radius: 50%; background: var(--accent); }
+    .bar, .bar-side { display: flex; align-items: center; gap: 8px; }
+    .bar { justify-content: space-between; gap: 12px; }
+    .icon-btn { display: inline-grid; place-items: center; flex: none; width: 35px; height: 35px; padding: 7px; border: 0; border-radius: 8px; background: transparent; color: inherit; transition: background .2s, transform .2s; }
+    .icon-btn:hover { background: rgba(255,255,255,.16); transform: translateY(-2px); }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .time { margin: 0 8px; color: #e0e3e0; font: 12px/1.4 ui-monospace, monospace; direction: ltr; white-space: nowrap; }
+    .volume { width: 75px; height: 3px; accent-color: var(--accent); cursor: pointer; }
+    .speed { min-width: 42px; font: 600 12px ui-monospace, monospace; }
+    .cc { font: 700 12px ui-monospace, monospace; }
+    .cc.active { color: var(--accent); }
+    .menu { position: absolute; left: 0; bottom: 83px; width: min(270px, 90vw); max-height: 330px; overflow-y: auto; padding: 19px; border: 1px solid rgba(255,255,255,.2); border-radius: 15px; background: rgba(16,18,20,.94); backdrop-filter: blur(20px); color: white; display: none; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+    .menu.open { display: block; }
+    .menu strong { display: block; font-size: 15px; margin-bottom: 17px; }
+    .menu label { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 15px; color: #d1d2d0; font-size: 13px; }
+    .brightness { width: 110px; accent-color: var(--accent); }
+    .menu button { width: 100%; margin-top: 18px; padding: 9px; border: 1px solid #555; border-radius: 8px; color: white; background: transparent; }
+    footer { margin-top: 23px; color: #929596; font-size: 13px; }
+    .upload { padding: 11px 17px; color: #111; background: var(--accent); border: 0; border-radius: 8px; font-weight: 600; }
+    [data-theme="glass"] .controls { bottom: 18px; padding: 17px 20px 14px; border: 1px solid rgba(255,255,255,.4); border-radius: 20px; background: rgba(220,250,248,.15); backdrop-filter: blur(26px); }
+    [data-theme="glass"] .stage { border-radius: 25px; }
+    [data-theme="glass"] .big-play { background: rgba(255,255,255,.27); }
+    [data-theme="minimal"] .stage { border-radius: 3px; }
+    [data-theme="minimal"] video { filter: grayscale(.55) brightness(var(--brightness, 1)); }
+    [data-theme="minimal"] .big-play { border-radius: 0; background: transparent; }
+    [data-theme="minimal"] .seek { height: 2px; }
+    [data-theme="neon"] .stage { border: 1px solid #6cf5e9; border-radius: 5px; box-shadow: 0 0 35px rgba(97,255,239,.1); }
+    [data-theme="neon"] .shade { background: linear-gradient(0deg, rgba(25,5,44,.95), transparent 58%, rgba(25,5,44,.5)); }
+    [data-theme="neon"] .controls { border-top: 1px solid rgba(108,245,233,.5); padding-top: 16px; }
+    [data-theme="neon"] .big-play { border-color: var(--accent); box-shadow: 0 0 30px rgba(108,245,233,.5); color: var(--accent); }
+    [data-theme="classic"] .stage { border-radius: 6px; }
+    [data-theme="classic"] .controls { inset-inline: 0; bottom: 0; padding: 13px 26px 14px; background: #161716; border-top: 2px solid var(--accent); }
+    [data-theme="classic"] .video-title { position: absolute; bottom: 106px; right: 27px; }
+    [data-theme="aurora"] .stage { border-radius: 22px; }
+    [data-theme="aurora"] .shade { background: linear-gradient(0deg, rgba(4,43,39,.97), transparent 57%, rgba(3,38,45,.42)); }
+    [data-theme="aurora"] .controls { padding: 17px 24px 16px; bottom: 15px; border: 1px solid rgba(169,249,190,.24); border-radius: 18px; background: linear-gradient(105deg, rgba(16,75,66,.75), rgba(17,30,49,.8)); backdrop-filter: blur(16px); }
+    [data-theme="editorial"] .stage { border-radius: 0; }
+    [data-theme="editorial"] .controls { inset-inline: 0; bottom: 0; padding: 15px 30px 16px; background: #f6f1e9; color: #252420; }
+    [data-theme="editorial"] .video-title { position: absolute; bottom: 107px; right: 30px; color: white; font-size: 30px; }
+    [data-theme="editorial"] .time { color: #514e47; }
+    [data-theme="editorial"] .seek { background: linear-gradient(to right, #252420 var(--progress, 0%), #bab4a9 var(--progress, 0%)); }
+    [data-theme="editorial"] .seek::-webkit-slider-thumb { background: #252420; }
+    [data-theme="editorial"] .icon-btn:hover { background: #e8e0d5; }
+    [data-theme="brutal"] .stage { border: 3px solid #f4e641; border-radius: 0; }
+    [data-theme="brutal"] .controls { inset-inline: 0; bottom: 0; padding: 10px 20px; background: #f4e641; color: #111; }
+    [data-theme="brutal"] .video-title { position: absolute; bottom: 103px; right: 22px; font-weight: 700; font-size: 32px; }
+    [data-theme="brutal"] .time { color: #111; font-weight: 700; }
+    [data-theme="brutal"] .seek { background: linear-gradient(to right, #111 var(--progress, 0%), #9a941d var(--progress, 0%)); }
+    [data-theme="brutal"] .icon-btn { border-radius: 0; }
+    [data-theme="brutal"] .icon-btn:hover { background: rgba(0,0,0,.13); }
+    [data-theme="brutal"] .big-play { border-radius: 0; background: #f4e641; color: #111; }
+    [data-theme="sunset"] .stage { border-radius: 25px; }
+    [data-theme="sunset"] .shade { background: linear-gradient(0deg, rgba(74,30,25,.96), transparent 70%, rgba(95,45,37,.25)); }
+    [data-theme="sunset"] .controls { padding: 16px 25px; bottom: 18px; border-radius: 30px; background: rgba(67,40,36,.72); backdrop-filter: blur(15px); }
+    [data-theme="sunset"] .big-play { background: rgba(255,180,155,.3); }
+    [data-theme="orbit"] .stage { border: 1px solid rgba(198,245,221,.65); border-radius: 2px; }
+    [data-theme="orbit"] .controls { border: 1px solid rgba(198,245,221,.5); padding: 15px 19px; bottom: 18px; background: rgba(5,28,28,.76); backdrop-filter: blur(12px); }
+    [data-theme="orbit"] .corner, [data-theme="orbit"] .time { color: var(--accent); }
+    [data-theme="orbit"] .big-play { border-radius: 3px; border-color: var(--accent); color: var(--accent); }
+    .stage:fullscreen { width: 100vw; height: 100dvh; aspect-ratio: auto; border-radius: 0; }
+    .stage:fullscreen video { object-fit: contain; }
+    @media (max-width: 650px) {
+      .page { padding: 18px 0; }
+      header, h1, .lead, footer { margin-left: 18px; margin-right: 18px; }
+      .stage, [data-theme] .stage { min-height: 320px; aspect-ratio: auto; border-radius: 0; }
+      .controls, [data-theme] .controls { inset-inline: 10px; bottom: 8px; padding: 12px; border-radius: 12px; }
+      [data-theme="classic"] .controls, [data-theme="editorial"] .controls, [data-theme="brutal"] .controls { inset-inline: 0; bottom: 0; border-radius: 0; }
+      [data-theme="classic"] .video-title, [data-theme="editorial"] .video-title, [data-theme="brutal"] .video-title { bottom: 95px; }
+      .corner { top: 18px; right: 19px; }
+      .video-title { font-size: 17px; margin-bottom: 7px; }
+      .volume, .mobile-hide { display: none; }
+      .bar-side { gap: 1px; }
+      .icon-btn { width: 33px; height: 33px; padding: 7px; }
+      .time { font-size: 10px; margin: 0 3px; }
+      .caption { bottom: 123px; font-size: 12px; }
+      .menu { max-height: 185px; }
+      footer { align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="page" data-theme="neon">
+    <header><div class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none"/></svg></span> فريم</div><span class="edition">NEON / FRAME PLAYER</span></header>
+    <h1>مشغل نبض</h1>
+    <p class="lead">طاقة الليل، بألوان لا تعرف الهدوء. جرّب المشغل أو افتح فيديو من جهازك.</p>
+    <section class="stage" id="stage" aria-label="مشغل فيديو نبض">
+      <video id="video" preload="none" playsinline></video>
+      <div class="shade"></div>
+      <button class="tap-layer" id="tap" aria-label="اضغط للتشغيل، اضغط مرتين للتقديم أو الإرجاع"></button>
+      <span class="corner">FRAME / NEON</span>
+      <div class="big-play" id="bigPlay"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none"/></svg></div>
+      <div class="caption" id="caption">صوت الأمواج يملأ المكان</div>
+      <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      <div class="controls">
+        <div class="video-title" id="title">على حافة العالم</div>
+        <input class="seek" id="seek" type="range" min="0" max="1000" value="0" aria-label="التقدم في الفيديو" />
+        <div class="bar">
+          <div class="bar-side">
+            <button class="icon-btn" id="play" aria-label="تشغيل أو إيقاف"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 11 7-11 7V5Z" fill="currentColor" stroke="none"/></svg></button>
+            <button class="icon-btn mobile-hide" id="back" aria-label="رجوع عشر ثوان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2.2 6"/><path d="M4 4v7h7"/></svg></button>
+            <button class="icon-btn mobile-hide" id="forward" aria-label="تقديم عشر ثوان"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.2 6"/><path d="M20 4v7h-7"/></svg></button>
+            <span class="time" id="time">0:00 / 0:13</span>
+          </div>
+          <div class="bar-side">
+            <button class="icon-btn" id="mute" aria-label="كتم الصوت"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></svg></button>
+            <input class="volume" id="volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="مستوى الصوت" />
+            <button class="icon-btn cc mobile-hide" id="captions" aria-label="وصف المشهد">CC</button>
+            <button class="icon-btn speed" id="speed" aria-label="سرعة التشغيل">1x</button>
+            <button class="icon-btn mobile-hide" id="pip" aria-label="صورة داخل صورة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 12h7v5h-7z"/></svg></button>
+            <button class="icon-btn" id="settings" aria-label="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.86 1.86-.06-.06A1.7 1.7 0 0 0 16 18.4a1.7 1.7 0 0 0-1 1.55V20h-2.6v-.05a1.7 1.7 0 0 0-1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06L7.6 16.94l.06-.06A1.7 1.7 0 0 0 8 15a1.7 1.7 0 0 0-1.55-1H6.4v-2.6h.05A1.7 1.7 0 0 0 8 10.4a1.7 1.7 0 0 0-.34-1.88L7.6 8.46 9.46 6.6l.06.06A1.7 1.7 0 0 0 11.4 7a1.7 1.7 0 0 0 1-1.55V5.4H15v.05A1.7 1.7 0 0 0 16 7a1.7 1.7 0 0 0 1.88-.34l.06-.06 1.86 1.86-.06.06A1.7 1.7 0 0 0 19.4 10.4a1.7 1.7 0 0 0 1.55 1H21v2.6h-.05A1.7 1.7 0 0 0 19.4 15Z" transform="translate(-.7 -.7)"/></svg></button>
+            <button class="icon-btn" id="full" aria-label="ملء الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1v4m13-5h4a1 1 0 0 1 1 1v4M3 16v4a1 1 0 0 0 1 1h4m13-5v4a1 1 0 0 1-1 1h-4"/></svg></button>
+          </div>
+        </div>
+        <div class="menu" id="menu">
+          <strong>إعدادات المشغل</strong>
+          <label>السطوع <input class="brightness" id="brightness" type="range" min="0.4" max="1.5" step="0.05" value="1" /></label>
+          <label>تكرار الفيديو <input id="loop" type="checkbox" /></label>
+          <label>وصف المشهد <input id="captionsMenu" type="checkbox" /></label>
+          <button id="pipMenu">تشغيل صورة داخل صورة</button>
+        </div>
+      </div>
+    </section>
+    <footer><span>نقرتان للتقديم والإرجاع · اسحب للتنقل أو ضبط الصوت والسطوع · اضغط مطولاً لتسريع التشغيل</span><button class="upload" id="upload">افتح فيديو من جهازك</button><input id="file" type="file" accept="video/*" hidden /></footer>
+  </main>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const video = $('video'), stage = $('stage'), tap = $('tap'), seek = $('seek');
+      const speeds = [0.5, 1, 1.25, 1.5, 2];
+      let speedIndex = 1, captionsOn = false, press = null, lastTap = null, tapTimer = null, holdTimer = null, wasHolding = false, savedRate = 1, feedbackTimer = null;
+      const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
+      const duration = () => Number.isFinite(video.duration) && video.duration > 0 ? video.duration : 13;
+      const format = (n) => Math.floor(n / 60) + ':' + String(Math.floor(n % 60)).padStart(2, '0');
+      function notify(text) { const el = $('feedback'); el.textContent = text; el.classList.add('show'); clearTimeout(feedbackTimer); feedbackTimer = setTimeout(() => el.classList.remove('show'), 1050); }
+      function update() { $('time').textContent = format(video.currentTime || 0) + ' / ' + format(duration()); seek.value = String(Math.round((video.currentTime || 0) / duration() * 1000)); seek.style.setProperty('--progress', (video.currentTime || 0) / duration() * 100 + '%'); $('caption').classList.toggle('visible', captionsOn && !video.paused && video.currentTime > 0); }
+      function toggle() { if (video.paused) video.play().catch(() => notify('تعذر تشغيل الفيديو. تحقق من اتصالك.')); else video.pause(); }
+      function jump(seconds) { video.currentTime = clamp((video.currentTime || 0) + seconds, 0, duration()); update(); notify((seconds > 0 ? '+' : '') + seconds + ' ثوان'); }
+      function setVolume(value) { video.volume = clamp(value, 0, 1); video.muted = video.volume === 0; $('volume').value = String(video.volume); notify('الصوت ' + Math.round(video.volume * 100) + '%'); }
+      function setBrightness(value) { const b = clamp(value, .4, 1.5); stage.style.setProperty('--brightness', b); $('brightness').value = String(b); notify('السطوع ' + Math.round(b * 100) + '%'); }
+      function toggleCaptions() { captionsOn = !captionsOn; $('captions').classList.toggle('active', captionsOn); $('captionsMenu').checked = captionsOn; update(); notify(captionsOn ? 'وصف المشهد مفعّل' : 'وصف المشهد متوقف'); }
+      async function pip() { try { if (document.pictureInPictureElement) await document.exitPictureInPicture(); else if (document.pictureInPictureEnabled && video.requestPictureInPicture) await video.requestPictureInPicture(); else notify('الميزة غير مدعومة على هذا الجهاز'); } catch { notify('شغّل الفيديو أولاً'); } }
+      function fullscreen() { if (document.fullscreenElement) document.exitFullscreen(); else if (stage.requestFullscreen) stage.requestFullscreen(); else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen(); }
+      video.addEventListener('timeupdate', update); video.addEventListener('loadedmetadata', update);
+      video.addEventListener('play', () => { stage.classList.add('playing'); $('play').innerHTML = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\" fill=\"currentColor\" stroke=\"none\"/><rect x=\"14\" y=\"4\" width=\"4\" height=\"16\" rx=\"1\" fill=\"currentColor\" stroke=\"none\"/></svg>"; });
+      video.addEventListener('pause', () => { stage.classList.remove('playing'); $('play').innerHTML = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"m8 5 11 7-11 7V5Z\" fill=\"currentColor\" stroke=\"none\"/></svg>"; });
+      $('play').onclick = toggle; $('back').onclick = () => jump(-10); $('forward').onclick = () => jump(10);
+      seek.oninput = () => { video.currentTime = Number(seek.value) / 1000 * duration(); update(); };
+      $('mute').onclick = () => { video.muted = !video.muted; notify(video.muted ? 'الصوت مكتوم' : 'الصوت يعمل'); };
+      $('volume').oninput = (e) => setVolume(Number(e.target.value));
+      $('brightness').oninput = (e) => setBrightness(Number(e.target.value));
+      $('speed').onclick = () => { speedIndex = (speedIndex + 1) % speeds.length; video.playbackRate = speeds[speedIndex]; $('speed').textContent = speeds[speedIndex] + 'x'; notify('السرعة ' + speeds[speedIndex] + 'x'); };
+      $('captions').onclick = toggleCaptions; $('captionsMenu').onchange = toggleCaptions;
+      $('loop').onchange = (e) => { video.loop = e.target.checked; notify(video.loop ? 'التكرار مفعّل' : 'التكرار متوقف'); };
+      $('pip').onclick = pip; $('pipMenu').onclick = pip; $('full').onclick = fullscreen;
+      $('settings').onclick = () => $('menu').classList.toggle('open');
+      $('upload').onclick = () => $('file').click();
+      $('file').onchange = (e) => { const file = e.target.files[0]; if (!file) return; video.pause(); video.src = URL.createObjectURL(file); video.removeAttribute('poster'); $('title').textContent = file.name; video.load(); update(); notify('فيديوك جاهز للتشغيل'); };
+      tap.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button !== 0) return; tap.setPointerCapture(e.pointerId); press = { x: e.clientX, y: e.clientY, time: video.currentTime || 0, volume: video.volume, brightness: Number($('brightness').value), moved: false }; wasHolding = false; clearTimeout(holdTimer); holdTimer = setTimeout(() => { if (press && !press.moved) { wasHolding = true; savedRate = video.playbackRate; video.playbackRate = 2; video.play().catch(() => {}); notify('تشغيل سريع 2x'); } }, 450); });
+      tap.addEventListener('pointermove', (e) => { if (!press) return; const dx = e.clientX - press.x, dy = e.clientY - press.y; if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return; press.moved = true; clearTimeout(holdTimer); if (Math.abs(dx) > Math.abs(dy)) { video.currentTime = clamp(press.time + dx / tap.clientWidth * duration(), 0, duration()); update(); notify('التنقل ' + format(video.currentTime)); } else if (press.x - tap.getBoundingClientRect().left > tap.clientWidth / 2) { setVolume(press.volume - dy / tap.clientHeight); } else { setBrightness(press.brightness - dy / tap.clientHeight); } });
+      function endPress(e) { if (!press) return; clearTimeout(holdTimer); const moved = press.moved; press = null; if (wasHolding) { video.playbackRate = savedRate; wasHolding = false; notify('السرعة ' + savedRate + 'x'); return; } if (moved || e.type === 'pointercancel') return; const x = e.clientX - tap.getBoundingClientRect().left; if (lastTap && Date.now() - lastTap.time < 320 && Math.abs(x - lastTap.x) < 90) { clearTimeout(tapTimer); lastTap = null; if (x < tap.clientWidth * .4) jump(-10); else if (x > tap.clientWidth * .6) jump(10); else fullscreen(); } else { lastTap = { time: Date.now(), x }; tapTimer = setTimeout(() => { if (lastTap) { toggle(); lastTap = null; } }, 290); } }
+      tap.addEventListener('pointerup', endPress); tap.addEventListener('pointercancel', endPress);
+      document.addEventListener('keydown', (e) => { if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return; const key = e.key.toLowerCase(); if ([' ', 'k', 'arrowleft', 'arrowright', 'arrowup', 'arrowdown', 'm', 'f', 'c', 'p'].includes(key)) e.preventDefault(); if (key === ' ' || key === 'k') toggle(); if (key === 'arrowleft') jump(-5); if (key === 'arrowright') jump(5); if (key === 'arrowup') setVolume(video.volume + .1); if (key === 'arrowdown') setVolume(video.volume - .1); if (key === 'm') $('mute').click(); if (key === 'f') fullscreen(); if (key === 'c') toggleCaptions(); if (key === 'p') pip(); });
+      update();
+    })();
+  </script>
+</body>
+</html>

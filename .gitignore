@@ -1,0 +1,7 @@
+node_modules
+.next
+dist
+storage
+.env
+*.log
+next-env.d.ts
